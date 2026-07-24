@@ -6,11 +6,18 @@ import { formatPrice } from '@/utils/format';
 import { availabilityLabels } from '@/utils/labels';
 import { listExperiences } from '@/services/experiencesStore';
 import { listPartners } from '@/services/partnersStore';
+import { getPartnerOfferById } from '@/services/partnerOffersStore';
+import { topInclusionLabelsAcrossOffers } from '@/utils/inclusions';
 import InclusionList from '@/components/partners/InclusionList';
 
 function involvedPartnerCount(plan: GeneratedPlan): number {
   const ids = new Set<string>([plan.accommodation.id, ...plan.experiences.map((exp) => exp.partnerId)]);
   return ids.size;
+}
+
+function planFeaturedInclusions(plan: GeneratedPlan): string[] {
+  const offers = plan.experiences.map((exp) => getPartnerOfferById(exp.offerId));
+  return topInclusionLabelsAcrossOffers(offers);
 }
 
 interface PlanCardProps {
@@ -156,7 +163,7 @@ export default function PlanCard({ plan, highlighted, onRemove, onSwap, onAdd, o
       <div className="mt-5 grid grid-cols-2 gap-3 text-xs">
         <div>
           <p className="font-semibold text-ink">Uključeno</p>
-          <div className="mt-1"><InclusionList items={plan.included.slice(0, 3)} variant="included" /></div>
+          <div className="mt-1"><InclusionList items={planFeaturedInclusions(plan)} variant="included" /></div>
         </div>
         <div>
           <p className="font-semibold text-ink">Nije uključeno</p>

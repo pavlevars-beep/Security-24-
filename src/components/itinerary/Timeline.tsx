@@ -5,6 +5,8 @@ import { getPartnerById } from '@/services/partnersStore';
 import { getPartnerOfferById } from '@/services/partnerOffersStore';
 import PartnerMiniCard from '@/components/partners/PartnerMiniCard';
 import ExperienceAccordion from '@/components/partners/ExperienceAccordion';
+import InclusionList from '@/components/partners/InclusionList';
+import { topInclusionLabels } from '@/utils/inclusions';
 
 const LOGISTICS_ICONS: Record<string, typeof Clock> = {
   DoorOpen,
@@ -49,6 +51,9 @@ export default function Timeline({ days, groupSize }: { days: ItineraryDay[]; gr
                     {item.kind === 'usluga' && partner && (
                       <div className="mt-2.5 space-y-2">
                         <PartnerMiniCard partner={partner} />
+                        {offer && (
+                          <InclusionList items={topInclusionLabels(offer.inclusions)} variant="included" />
+                        )}
                         {offer && <ExperienceAccordion offer={offer} groupSize={groupSize} />}
                       </div>
                     )}

@@ -206,6 +206,8 @@ export interface AddOn {
 export interface InclusionItem {
   label: string;
   detail?: string;
+  /** Istaknuto na kartici (konfigurator/iskustva/paketi/itinerer) — bira admin, prikazuje se najviše 3 po ponudi. */
+  featured?: boolean;
 }
 
 export interface ExclusionItem {

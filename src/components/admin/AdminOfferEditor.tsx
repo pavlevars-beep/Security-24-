@@ -341,14 +341,19 @@ export default function AdminOfferEditor({ offer, onChange, onDuplicate, onArchi
                   label="Uključeno u cenu"
                   items={offer.inclusions}
                   onChange={(next) => onChange({ inclusions: next })}
-                  makeEmpty={() => ({ label: '', detail: '' })}
+                  makeEmpty={() => ({ label: '', detail: '', featured: false })}
+                  reorderable
                   renderRow={(item, update) => (
                     <div className="grid gap-2 sm:grid-cols-2">
                       <Field label="Stavka" value={item.label} onChange={(v) => update({ label: v })} />
                       <Field label="Detalj (opciono)" value={item.detail ?? ''} onChange={(v) => update({ detail: v })} />
+                      <Toggle label="Istaknuto — prikaži na kartici (max 3 po ponudi)" checked={Boolean(item.featured)} onChange={(v) => update({ featured: v })} />
                     </div>
                   )}
                 />
+                <p className="-mt-2 text-xs text-ink-soft">
+                  Na kartici (konfigurator, iskustva, paketi, itinerer) prikazuju se najviše 3 stavke: prvo istaknute, zatim po redosledu iznad. Kompletna lista se vidi tek u detaljima iskustva.
+                </p>
                 <RowListEditor
                   label="Nije uključeno"
                   items={offer.exclusions}

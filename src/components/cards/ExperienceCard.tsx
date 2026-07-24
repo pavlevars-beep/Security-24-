@@ -4,6 +4,9 @@ import Image from '@/components/ui/Image';
 import { formatPrice } from '@/utils/format';
 import { categoryLabels, availabilityLabels } from '@/utils/labels';
 import { useCatalogPicks } from '@/hooks/useCatalogPicks';
+import { getPartnerOfferById } from '@/services/partnerOffersStore';
+import { topInclusionLabels } from '@/utils/inclusions';
+import InclusionList from '@/components/partners/InclusionList';
 
 const availabilityStyles: Record<Experience['availability'], string> = {
   'brza-potvrda': 'bg-sage text-forest',
@@ -24,6 +27,8 @@ interface ExperienceCardProps {
 export default function ExperienceCard({ experience }: ExperienceCardProps) {
   const { isPicked, togglePick } = useCatalogPicks();
   const picked = isPicked(experience.id);
+  const offer = getPartnerOfferById(experience.offerId);
+  const featuredInclusions = offer ? topInclusionLabels(offer.inclusions) : [];
 
   return (
     <article className="flex flex-col overflow-hidden rounded-xl2 border border-ink/8 bg-warm-white shadow-card">
@@ -60,6 +65,15 @@ export default function ExperienceCard({ experience }: ExperienceCardProps) {
             </div>
           )}
         </dl>
+
+        {featuredInclusions.length > 0 && (
+          <div className="mt-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">Uključeno</p>
+            <div className="mt-1.5">
+              <InclusionList items={featuredInclusions} variant="included" />
+            </div>
+          </div>
+        )}
 
         <div className="mt-auto flex items-center justify-between gap-3 pt-4">
           <p className="font-serif text-base text-forest">

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Plus, X } from 'lucide-react';
+import { Plus, X, ArrowUp, ArrowDown } from 'lucide-react';
 
 interface RowListEditorProps<T> {
   label: string;
@@ -8,10 +8,20 @@ interface RowListEditorProps<T> {
   makeEmpty: () => T;
   renderRow: (item: T, update: (patch: Partial<T>) => void) => ReactNode;
   addLabel?: string;
+  /** Prikazuje strelice gore/dole — redosled ovde određuje redosled prikaza svuda na sajtu (npr. koje su stavke istaknute na kartici). */
+  reorderable?: boolean;
 }
 
 /** Generički editor za liste objekata (facts, inclusions, tiers, add-ons...). */
-export default function RowListEditor<T>({ label, items, onChange, makeEmpty, renderRow, addLabel = 'Dodaj' }: RowListEditorProps<T>) {
+export default function RowListEditor<T>({ label, items, onChange, makeEmpty, renderRow, addLabel = 'Dodaj', reorderable = false }: RowListEditorProps<T>) {
+  function move(index: number, dir: -1 | 1) {
+    const target = index + dir;
+    if (target < 0 || target >= items.length) return;
+    const next = [...items];
+    [next[index], next[target]] = [next[target], next[index]];
+    onChange(next);
+  }
+
   return (
     <div>
       <span className="mb-1.5 block text-sm font-medium text-ink">{label}</span>
@@ -24,6 +34,16 @@ export default function RowListEditor<T>({ label, items, onChange, makeEmpty, re
                 onChange(next);
               })}
             </div>
+            {reorderable && (
+              <div className="flex flex-none flex-col gap-1">
+                <button type="button" onClick={() => move(index, -1)} disabled={index === 0} aria-label="Pomeri gore" className="flex h-7 w-7 items-center justify-center rounded text-ink-soft hover:bg-cream disabled:opacity-30">
+                  <ArrowUp size={13} aria-hidden="true" />
+                </button>
+                <button type="button" onClick={() => move(index, 1)} disabled={index === items.length - 1} aria-label="Pomeri dole" className="flex h-7 w-7 items-center justify-center rounded text-ink-soft hover:bg-cream disabled:opacity-30">
+                  <ArrowDown size={13} aria-hidden="true" />
+                </button>
+              </div>
+            )}
             <button
               type="button"
               onClick={() => onChange(items.filter((_, i) => i !== index))}

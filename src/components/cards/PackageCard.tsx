@@ -6,6 +6,10 @@ import DemoTag from '@/components/ui/DemoTag';
 import { useFavorites } from '@/hooks/useFavorites';
 import { packageToPlan } from '@/utils/packageToPlan';
 import { writeStorage, storageKeys } from '@/utils/storage';
+import { getExperienceById } from '@/services/experiencesStore';
+import { getPartnerOfferById } from '@/services/partnerOffersStore';
+import { topInclusionLabelsAcrossOffers } from '@/utils/inclusions';
+import InclusionList from '@/components/partners/InclusionList';
 
 interface PackageCardProps {
   pkg: Package;
@@ -14,6 +18,11 @@ interface PackageCardProps {
 export default function PackageCard({ pkg }: PackageCardProps) {
   const { isFavorite, toggleFavorite } = useFavorites();
   const favorite = isFavorite(pkg.id);
+  const offers = pkg.experienceIds.map((id) => {
+    const exp = getExperienceById(id);
+    return exp ? getPartnerOfferById(exp.offerId) : undefined;
+  });
+  const featuredInclusions = topInclusionLabelsAcrossOffers(offers);
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl2 border border-ink/8 bg-warm-white shadow-card transition-shadow hover:shadow-card-hover">
@@ -53,6 +62,15 @@ export default function PackageCard({ pkg }: PackageCardProps) {
             <Moon size={16} aria-hidden="true" /> {pkg.nights} {pkg.nights === 1 ? 'noćenje' : 'noćenja'}
           </span>
         </div>
+
+        {featuredInclusions.length > 0 && (
+          <div className="mt-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-soft">Uključeno</p>
+            <div className="mt-1.5">
+              <InclusionList items={featuredInclusions} variant="included" />
+            </div>
+          </div>
+        )}
 
         <div className="mt-4 flex items-end justify-between gap-3">
           <p className="font-serif text-lg text-forest">{pkg.priceFromLabel}</p>
