@@ -17,18 +17,19 @@ export function topInclusionLabels(items: InclusionItem[], max: number = MAX_CAR
 }
 
 /**
- * Agregira top uključene stavke preko više ponuda (npr. svih iskustava u
- * paketu ili planu), bez duplikata, i dalje ograničeno na `max` ukupno.
+ * Agregira uključene stavke preko VIŠE ponuda (npr. svih iskustava u planu ili
+ * paketu). Uzima tačno JEDNU, najreprezentativniju stavku PO PONUDI (istaknutu
+ * ako postoji, inače prvu po redosledu) — nikad više njih iz iste ponude.
+ * Time pregled uvek odražava raznovrsnost celog plana (npr. i večera i masaža
+ * i wellness), umesto da tri sitne stavke jednog jedinog iskustva (npr. sto,
+ * vino i meni večere) potisnu sva ostala iskustva iz prikaza.
  */
 export function topInclusionLabelsAcrossOffers(offers: (PartnerOffer | undefined)[], max: number = MAX_CARD_ITEMS): string[] {
-  const featured: string[] = [];
-  const rest: string[] = [];
+  const perOfferTop: string[] = [];
   for (const offer of offers) {
-    if (!offer) continue;
-    for (const item of offer.inclusions) {
-      const target = item.featured ? featured : rest;
-      if (!featured.includes(item.label) && !rest.includes(item.label)) target.push(item.label);
-    }
+    if (!offer || offer.inclusions.length === 0) continue;
+    const [label] = topInclusionLabels(offer.inclusions, 1);
+    if (label && !perOfferTop.includes(label)) perOfferTop.push(label);
   }
-  return [...featured, ...rest].slice(0, max);
+  return perOfferTop.slice(0, max);
 }
